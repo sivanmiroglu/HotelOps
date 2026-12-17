@@ -1,0 +1,28 @@
+@using HotelOps.Application.Features.Reservations
+@model UpdateReservationRequest
+@{
+    var r = (ReservationDto)ViewData["Reservation"]!;
+    ViewData["Title"] = $"{r.ReservationNumber} düzenle";
+    var types = (IEnumerable<SelectListItem>)ViewData["RoomTypes"]!;
+    var plans = (IEnumerable<SelectListItem>)ViewData["RatePlans"]!;
+    var isManager = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager);
+}
+<h1 class="h3 mb-3">@r.ReservationNumber düzenle</h1>
+<form method="post" class="card shadow-sm" style="max-width: 720px"><div class="card-body">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" name="Request.RowVersion" value="@Model.RowVersion" />
+    @foreach (var g in Model.AdditionalGuestIds ?? []) { <input type="hidden" name="Request.AdditionalGuestIds" value="@g" /> }
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Oda tipi</label><select name="Request.RoomTypeId" class="form-select" asp-items="types"></select></div>
+        <div class="col-md-6"><label class="form-label">Fiyat planı</label><select name="Request.RatePlanId" class="form-select" asp-items="plans"></select></div>
+        <div class="col-md-6"><label class="form-label">Giriş</label><input type="date" name="Request.CheckInDate" value="@Model.CheckInDate.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">Çıkış</label><input type="date" name="Request.CheckOutDate" value="@Model.CheckOutDate.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">Yetişkin</label><input type="number" name="Request.Adults" value="@Model.Adults" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">Çocuk</label><input type="number" name="Request.Children" value="@Model.Children" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">İndirim</label><input type="number" step="0.01" name="Request.Discount" value="@Model.Discount" class="form-control" readonly="@(!isManager)" /></div>
+        <div class="col-12"><label class="form-label">Özel istekler</label><textarea name="Request.SpecialRequests" class="form-control">@Model.SpecialRequests</textarea></div>
+    </div>
+    <p class="small text-muted mt-2">Kaydedince fiyat yeniden hesaplanır; atanmış oda yeni tarihlere uymuyorsa ataması kaldırılır.</p>
+    <button class="btn btn-primary">Kaydet</button>
+    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-link">Vazgeç</a>
+</div></form>

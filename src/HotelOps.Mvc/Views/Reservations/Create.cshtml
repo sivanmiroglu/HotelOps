@@ -1,0 +1,62 @@
+@using HotelOps.Application.Features.Pricing
+@using HotelOps.Application.Features.Reservations
+@model CreateReservationRequest
+@{
+    ViewData["Title"] = "Rezervasyon oluştur";
+    var guestItems = (IEnumerable<SelectListItem>)ViewData["Guests"]!;
+    var quote = ViewData["Quote"] as PriceQuoteDto;
+    var isManager = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager);
+    var backUrl = $"{Context.Request.Path}?roomTypeId={Model.RoomTypeId}&ratePlanId={Model.RatePlanId}&checkIn={Model.CheckInDate:yyyy-MM-dd}&checkOut={Model.CheckOutDate:yyyy-MM-dd}&adults={Model.Adults}&children={Model.Children}";
+}
+<h1 class="h3 mb-3">Rezervasyon oluştur</h1>
+<div class="row g-3">
+    <div class="col-md-7">
+        <form method="get" class="d-flex gap-2 mb-3">
+            @foreach (var (k, v) in new[] { ("roomTypeId", Model.RoomTypeId.ToString()), ("ratePlanId", Model.RatePlanId.ToString()), ("checkIn", Model.CheckInDate.ToString("yyyy-MM-dd")), ("checkOut", Model.CheckOutDate.ToString("yyyy-MM-dd")), ("adults", Model.Adults.ToString()), ("children", Model.Children.ToString()) })
+            {
+                <input type="hidden" name="@k" value="@v" />
+            }
+            <input name="guestSearch" value="@ViewData["GuestSearch"]" class="form-control" placeholder="Misafir ara (ad, e-posta, telefon)" />
+            <button class="btn btn-outline-secondary">Ara</button>
+            <a asp-controller="Guests" asp-action="Create" asp-route-returnUrl="@backUrl" class="btn btn-outline-primary text-nowrap">+ Yeni misafir</a>
+        </form>
+        <form method="post" class="card shadow-sm"><div class="card-body">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" name="Request.RoomTypeId" value="@Model.RoomTypeId" />
+            <input type="hidden" name="Request.RatePlanId" value="@Model.RatePlanId" />
+            <input type="hidden" name="Request.CheckInDate" value="@Model.CheckInDate.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="Request.CheckOutDate" value="@Model.CheckOutDate.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="Request.Adults" value="@Model.Adults" />
+            <input type="hidden" name="Request.Children" value="@Model.Children" />
+            <div class="mb-3">
+                <label class="form-label">Misafir</label>
+                <select name="Request.GuestId" class="form-select" asp-items="guestItems"><option value="0">— seçin —</option></select>
+            </div>
+            @if (isManager)
+            {
+                <div class="mb-3"><label class="form-label">İndirim (tutar)</label><input name="Request.Discount" value="@Model.Discount" type="number" step="0.01" min="0" class="form-control" /></div>
+            }
+            <div class="mb-3"><label class="form-label">Özel istekler</label><textarea name="Request.SpecialRequests" class="form-control" rows="2">@Model.SpecialRequests</textarea></div>
+            <div class="form-check mb-3"><input type="checkbox" name="Request.Confirm" value="true" class="form-check-input" id="confirm" /><label for="confirm" class="form-check-label">Hemen onayla</label></div>
+            <button class="btn btn-primary">Rezervasyonu oluştur</button>
+            <a asp-action="Availability" class="btn btn-link">Geri</a>
+        </div></form>
+    </div>
+    <div class="col-md-5">
+        @if (quote is not null)
+        {
+            <div class="card shadow-sm"><div class="card-body">
+                <h2 class="h6">Fiyat özeti — @Model.CheckInDate.ToString("dd.MM") → @Model.CheckOutDate.ToString("dd.MM.yyyy") (@quote.NightCount gece)</h2>
+                <table class="table table-sm mb-2">
+                    @foreach (var n in quote.Nights) { <tr><td>@n.StayDate.ToString("dd.MM ddd")</td><td class="text-end">@n.BaseRate.ToString("N2")</td></tr> }
+                </table>
+                <dl class="row mb-0 small">
+                    <dt class="col-7">Ara toplam</dt><dd class="col-5 text-end">@quote.SubTotal.ToString("N2")</dd>
+                    <dt class="col-7">Vergi</dt><dd class="col-5 text-end">@quote.TaxTotal.ToString("N2")</dd>
+                    <dt class="col-7">Genel toplam</dt><dd class="col-5 text-end fw-bold">@quote.GrandTotal.ToString("N2") @quote.CurrencyCode</dd>
+                    <dt class="col-7">Gerekli depozito</dt><dd class="col-5 text-end">@quote.RequiredDeposit.ToString("N2")</dd>
+                </dl>
+            </div></div>
+        }
+    </div>
+</div>

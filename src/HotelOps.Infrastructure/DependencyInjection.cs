@@ -64,6 +64,9 @@ public static class DependencyInjection
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();
 
+        services.AddScoped<IInventoryLock, InventoryLock>();
+        services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
+
         services.AddScoped<DataSeeder>();
 
         return services;

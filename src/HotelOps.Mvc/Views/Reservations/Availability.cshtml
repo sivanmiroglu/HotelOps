@@ -1,0 +1,57 @@
+@using HotelOps.Application.Features.Reservations
+@model (AvailabilityQuery Query, IReadOnlyList<AvailabilityDto>? Result)
+@{
+    ViewData["Title"] = "Müsaitlik";
+    var hotels = (IEnumerable<SelectListItem>)ViewData["Hotels"]!;
+    var q = Model.Query;
+}
+<h1 class="h3 mb-3">Yeni rezervasyon — müsaitlik</h1>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3"><label class="form-label">Otel</label><select name="hotelId" class="form-select" asp-items="hotels"></select></div>
+    <div class="col-md-2"><label class="form-label">Giriş</label><input type="date" name="checkIn" value="@q.CheckIn.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+    <div class="col-md-2"><label class="form-label">Çıkış</label><input type="date" name="checkOut" value="@q.CheckOut.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+    <div class="col-md-1"><label class="form-label">Yetişkin</label><input type="number" name="adults" value="@q.Adults" min="1" class="form-control" /></div>
+    <div class="col-md-1"><label class="form-label">Çocuk</label><input type="number" name="children" value="@q.Children" min="0" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Ara</button></div>
+</form>
+<div asp-validation-summary="All" class="text-danger"></div>
+@if (Model.Result is not null)
+{
+    <div class="row g-3">
+    @foreach (var t in Model.Result)
+    {
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 @(t.IsBookable ? "" : "opacity-50")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h2 class="h5">@t.Name <small class="text-muted">@t.Code</small></h2>
+                        <span class="badge @(t.AvailableRooms > 0 ? "text-bg-success" : "text-bg-danger")">@t.AvailableRooms / @t.TotalRooms müsait</span>
+                    </div>
+                    <p class="small text-muted mb-2">En fazla @t.MaxAdults yetişkin, @t.MaxChildren çocuk @if (!t.FitsCapacity) { <strong class="text-danger">— kapasite yetersiz</strong> }</p>
+                    <ul class="list-group list-group-flush">
+                    @foreach (var r in t.Rates)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span>@r.Code — @r.Name @if (!r.IsRefundable) { <span class="badge text-bg-dark">İade yok</span> }</span>
+                            @if (r.IsAllowed && t.IsBookable)
+                            {
+                                <span>
+                                    <strong>@r.GrandTotal?.ToString("N2") @t.CurrencyCode</strong>
+                                    <a class="btn btn-sm btn-primary ms-2" asp-action="Create" asp-route-roomTypeId="@t.RoomTypeId" asp-route-ratePlanId="@r.RatePlanId"
+                                       asp-route-checkIn="@q.CheckIn.ToString("yyyy-MM-dd")" asp-route-checkOut="@q.CheckOut.ToString("yyyy-MM-dd")"
+                                       asp-route-adults="@q.Adults" asp-route-children="@q.Children">Seç</a>
+                                </span>
+                            }
+                            else
+                            {
+                                <small class="text-muted">@(r.Message ?? "Müsait değil")</small>
+                            }
+                        </li>
+                    }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}

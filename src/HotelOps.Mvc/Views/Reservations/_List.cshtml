@@ -1,0 +1,17 @@
+@using HotelOps.Application.Features.Reservations
+@model IEnumerable<ReservationListItemDto>
+<table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>No</th><th>Misafir</th><th>Oda tipi</th><th>Oda</th><th>Giriş</th><th>Çıkış</th><th>Gece</th><th>Durum</th><th class="text-end">Tutar</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@r.Id">@r.ReservationNumber</a></td>
+            <td>@r.GuestName</td><td>@r.RoomTypeName</td><td>@(r.RoomNumber ?? "-")</td>
+            <td>@r.CheckInDate.ToString("dd.MM.yyyy")</td><td>@r.CheckOutDate.ToString("dd.MM.yyyy")</td><td>@r.Nights</td>
+            <td><partial name="_ReservationStatusBadge" model="r.Status" /></td>
+            <td class="text-end">@r.GrandTotal.ToString("N2") @r.CurrencyCode</td>
+        </tr>
+    }
+    </tbody>
+</table>

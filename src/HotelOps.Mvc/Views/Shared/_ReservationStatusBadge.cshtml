@@ -1,0 +1,13 @@
+@model HotelOps.Domain.Enums.ReservationStatus
+@{
+    var (css, text) = Model switch
+    {
+        HotelOps.Domain.Enums.ReservationStatus.Pending => ("text-bg-warning", "Beklemede"),
+        HotelOps.Domain.Enums.ReservationStatus.Confirmed => ("text-bg-primary", "Onaylı"),
+        HotelOps.Domain.Enums.ReservationStatus.CheckedIn => ("text-bg-success", "Konaklıyor"),
+        HotelOps.Domain.Enums.ReservationStatus.CheckedOut => ("text-bg-secondary", "Çıkış yaptı"),
+        HotelOps.Domain.Enums.ReservationStatus.Cancelled => ("text-bg-danger", "İptal"),
+        _ => ("text-bg-dark", "No-show"),
+    };
+}
+<span class="badge @css">@text</span>

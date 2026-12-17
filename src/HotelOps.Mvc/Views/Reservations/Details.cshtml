@@ -1,0 +1,72 @@
+@using HotelOps.Application.Features.Reservations
+@using HotelOps.Domain.Enums
+@model ReservationDto
+@{
+    ViewData["Title"] = Model.ReservationNumber;
+    var rooms = (IEnumerable<SelectListItem>)ViewData["Rooms"]!;
+    var open = Model.Status is ReservationStatus.Pending or ReservationStatus.Confirmed;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.ReservationNumber <partial name="_ReservationStatusBadge" model="Model.Status" /></h1>
+    <div class="d-flex gap-2">
+        @if (open) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a> }
+        @if (Model.Status == ReservationStatus.Pending)
+        {
+            <form asp-action="Confirm" asp-route-id="@Model.Id" method="post"><button class="btn btn-primary">Onayla</button></form>
+        }
+        @if (Model.Status == ReservationStatus.Confirmed)
+        {
+            <form asp-action="NoShow" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('No-show olarak işaretlensin mi?');"><button class="btn btn-outline-dark">No-show</button></form>
+        }
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Otel</dt><dd class="col-sm-8">@Model.HotelName</dd>
+                <dt class="col-sm-4">Misafir</dt><dd class="col-sm-8"><a asp-controller="Guests" asp-action="Details" asp-route-id="@Model.GuestId">@Model.GuestName</a> @if (!Model.GuestHasCompleteIdentity) { <span class="badge text-bg-warning">Kimlik eksik</span> }</dd>
+                @if (Model.AdditionalGuests.Count > 0) { <dt class="col-sm-4">Diğer misafirler</dt><dd class="col-sm-8">@string.Join(", ", Model.AdditionalGuests.Select(g => g.FullName))</dd> }
+                <dt class="col-sm-4">Tarihler</dt><dd class="col-sm-8">@Model.CheckInDate.ToString("dd.MM.yyyy") → @Model.CheckOutDate.ToString("dd.MM.yyyy") (@Model.NightCount gece)</dd>
+                <dt class="col-sm-4">Kişi</dt><dd class="col-sm-8">@Model.Adults yetişkin, @Model.Children çocuk</dd>
+                <dt class="col-sm-4">Oda tipi / plan</dt><dd class="col-sm-8">@Model.RoomTypeName / @Model.RatePlanCode</dd>
+                <dt class="col-sm-4">Oda</dt><dd class="col-sm-8">@(Model.RoomNumber ?? "Atanmadı")</dd>
+                <dt class="col-sm-4">Özel istek</dt><dd class="col-sm-8">@Model.SpecialRequests</dd>
+                @if (Model.CancellationReason is not null) { <dt class="col-sm-4">İptal nedeni</dt><dd class="col-sm-8">@Model.CancellationReason</dd> }
+            </dl>
+        </div></div>
+        @if (open)
+        {
+            <div class="card shadow-sm mb-3"><div class="card-body">
+                <form asp-action="AssignRoom" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 mb-3">
+                    <select name="roomId" class="form-select" asp-items="rooms"></select>
+                    <button class="btn btn-outline-primary text-nowrap" disabled="@(!rooms.Any())">Oda ata</button>
+                </form>
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-flex gap-2" onsubmit="return confirm('Rezervasyon iptal edilsin mi?');">
+                    <input name="reason" class="form-control" placeholder="İptal nedeni" required />
+                    <button class="btn btn-outline-danger text-nowrap">İptal et</button>
+                </form>
+            </div></div>
+        }
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm"><div class="card-body">
+            <h2 class="h6">Gecelik fiyatlar (snapshot)</h2>
+            <table class="table table-sm">
+                <thead><tr><th>Gece</th><th class="text-end">Fiyat</th><th class="text-end">İnd.</th><th class="text-end">Vergi</th><th class="text-end">Net</th></tr></thead>
+                @foreach (var n in Model.Nights)
+                {
+                    <tr><td>@n.StayDate.ToString("dd.MM")</td><td class="text-end">@n.BaseRate.ToString("N2")</td><td class="text-end">@n.DiscountAmount.ToString("N2")</td><td class="text-end">@n.TaxAmount.ToString("N2")</td><td class="text-end">@n.NetAmount.ToString("N2")</td></tr>
+                }
+            </table>
+            <dl class="row mb-0 small">
+                <dt class="col-7">Ara toplam</dt><dd class="col-5 text-end">@Model.SubTotal.ToString("N2")</dd>
+                <dt class="col-7">İndirim</dt><dd class="col-5 text-end">-@Model.DiscountTotal.ToString("N2")</dd>
+                <dt class="col-7">Vergi</dt><dd class="col-5 text-end">@Model.TaxTotal.ToString("N2")</dd>
+                <dt class="col-7">Genel toplam</dt><dd class="col-5 text-end fw-bold">@Model.GrandTotal.ToString("N2") @Model.CurrencyCode</dd>
+                <dt class="col-7">Gerekli depozito</dt><dd class="col-5 text-end">@Model.RequiredDeposit.ToString("N2")</dd>
+                @if (Model.CancellationFee > 0) { <dt class="col-7 text-danger">İptal / no-show ücreti</dt><dd class="col-5 text-end text-danger">@Model.CancellationFee.ToString("N2")</dd> }
+            </dl>
+        </div></div>
+    </div>
+</div>

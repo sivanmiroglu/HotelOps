@@ -34,6 +34,9 @@
                             @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager) || User.IsInRole(Roles.Receptionist))
                             {
                                 <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Reservations" asp-action="Index">Rezervasyonlar</a>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link" asp-controller="Guests" asp-action="Index">Misafirler</a>
                                 </li>
                                 <li class="nav-item">
@@ -47,6 +50,9 @@
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Hotels" asp-action="Index">Oteller</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="AuditLogs" asp-action="Index">Audit Log</a>
                                 </li>
                             }
                             @* Diğer menüler ilgili sprintlerde eklenecek: Reservations, FrontDesk, Guests... *@
