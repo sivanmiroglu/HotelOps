@@ -70,3 +70,17 @@ public sealed class HousekeepingTaskConfiguration : IEntityTypeConfiguration<Hou
         builder.HasIndex(x => x.AssignedToUserId);
     }
 }
+
+public sealed class MaintenanceTicketConfiguration : IEntityTypeConfiguration<MaintenanceTicket>
+{
+    public void Configure(EntityTypeBuilder<MaintenanceTicket> builder)
+    {
+        builder.ToTable("MaintenanceTickets", t => t.HasCheckConstraint("CK_MaintenanceTickets_Priority", "[Priority] BETWEEN 1 AND 3"));
+        builder.Property(x => x.Title).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.Description).HasMaxLength(2000);
+        builder.Property(x => x.ResolutionNotes).HasMaxLength(2000);
+        builder.Property(x => x.AssignedToUserId).HasMaxLength(450);
+        builder.HasOne(x => x.Room).WithMany().HasForeignKey(x => x.RoomId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => new { x.HotelId, x.Status });
+    }
+}

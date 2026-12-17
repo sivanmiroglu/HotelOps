@@ -1,33 +1,28 @@
 using HotelOps.Application.Common.Interfaces;
 using HotelOps.Application.Common.Security;
+using HotelOps.Application.Features.Reports;
+using HotelOps.Mvc.Infrastructure;
 using HotelOps.Mvc.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace HotelOps.Mvc.Controllers;
 
-/// <summary>
-/// Şimdilik karşılama ekranı. Doluluk, gelir vb. kartlar Sprint 10'da IReportingService ile doldurulacak.
-/// </summary>
-public sealed class DashboardController(ICurrentUser currentUser, IApplicationDbContext db) : Controller
+public sealed class DashboardController(ICurrentUser currentUser, IApplicationDbContext db, IReportService reports, LookupService lookups) : Controller
 {
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(long? hotelId, CancellationToken cancellationToken)
     {
-        string? hotelName = null;
-        if (currentUser.HotelId is { } hotelId)
-        {
-            hotelName = await db.Hotels
-                .AsNoTracking()
-                .Where(h => h.Id == hotelId)
-                .Select(h => h.Name)
-                .FirstOrDefaultAsync(cancellationToken);
-        }
+        // Admin'in oteli yok: seçilen (yoksa ilk aktif) otelin KPI'ları gösterilir.
+        var selected = currentUser.HotelId ?? hotelId
+            ?? await db.Hotels.Where(h => h.IsActive).OrderBy(h => h.Id).Select(h => (long?)h.Id).FirstOrDefaultAsync(cancellationToken);
+        ViewData["Hotels"] = await lookups.HotelsAsync(selected, cancellationToken);
 
         return View(new DashboardViewModel
         {
             FullName = User.FindFirst(HotelOpsClaimTypes.FullName)?.Value ?? currentUser.Email ?? "-",
             Roles = currentUser.Roles,
-            HotelName = hotelName,
+            HotelId = selected,
+            Kpi = selected is null ? null : await reports.GetDashboardAsync(selected, cancellationToken),
         });
     }
 }

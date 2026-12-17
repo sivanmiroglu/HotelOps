@@ -150,7 +150,25 @@ dotnet ef migrations add <AnlamliIsim> --project src/HotelOps.Infrastructure --o
 | 6 | Reservation: oluşturma/güncelleme/iptal, overbooking önleme | ✅ |
 | 7 | Front Desk: oda atama, check-in, check-out, Room Rack | ✅ |
 | 8 | Finance: ödeme, fatura, bakiye | ✅ |
-| 9 | Operations: housekeeping, bakım | ⏳ |
-| 10 | Quality: audit, logging, raporlar, testler | ⏳ |
+| 9 | Operations: housekeeping, bakım | ✅ |
+| 10 | Quality: audit, logging, raporlar, testler | ✅ |
 
 Her sprintin tasarım notları: [`docs/sprints`](docs/sprints).
+
+## Demo senaryosu (hocaya sunum, ~10 dk)
+
+Uygulama ilk açılışta İstanbul oteline **bugüne göre** demo verisi yükler: içeride bir misafir (Elif, 201), bugün gelecek iki misafir (John 102'ye atanmış; Anna'nın kimliği eksik), kirli oda 103 + temizlik görevi, arızalı oda 202, geçmiş ve iptal edilmiş rezervasyonlar.
+(Demo verisi sadece veritabanında hiç rezervasyon yokken yüklenir. Sıfırdan başlamak için: `docker compose down -v && docker compose up -d`.)
+
+1. **manager@** ile giriş → **Dashboard**: doluluk, kirli/satış dışı oda, bugünkü tahsilat, son 30 gün ADR/RevPAR.
+2. **reception@** → **Ön Büro**: bugün gelecekler, room rack (renkler = oda durumu).
+3. **Rezervasyonlar → + Yeni rezervasyon**: tarih seç → müsaitlik ve plan fiyatları (NRF'nin 1 gecede neden seçilemediğini göster) → misafir seç → oluştur. Detayda gecelik fiyat snapshot'ı.
+4. **Anna'nın rezervasyonu** → oda ata → Check-in → *"Guest identity information is required"* hatası (iş kuralı). Misafiri düzenle, kimlik ekle, tekrar dene.
+5. **John** → Check-in → Room rack'te 102 *Occupied*. Folio'ya minibar ekle.
+6. Kartla öde, referans **FAIL** yaz → *declined* (sahte POS). Tekrar öde → bakiye 0 → **Check-out** → **fatura INV-…**. Oda 102 *Dirty*, temizlik görevi açıldı.
+7. **housekeeping@** → **Temizlik**: Başla (oda *Cleaning*) → Tamamla (oda *Ready*).
+8. **maintenance@** → **Bakım**: 202 kaydını Başla (*Maintenance*) → Çözüldü (*Ready*).
+9. **manager@** → **Raporlar** (doluluk, ADR, RevPAR, iptal/no-show) ve **Audit Log** (yapılan her işlemin izi).
+10. Swagger'da (`http://localhost:5080/swagger`) aynı akış API ile; **Antalya resepsiyonu** ile İstanbul rezervasyonuna erişim → 404 (otel izolasyonu).
+
+> Overbooking koruması demo'su için integration testine bakın: `Concurrent_bookings_for_the_last_room_never_overbook` (aynı anda 6 istek → sadece 1 başarılı).

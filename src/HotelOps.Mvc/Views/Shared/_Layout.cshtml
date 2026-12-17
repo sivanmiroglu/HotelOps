@@ -58,7 +58,15 @@
                                     <a class="nav-link" asp-controller="AuditLogs" asp-action="Index">Audit Log</a>
                                 </li>
                             }
-                            @* Diğer menüler ilgili sprintlerde eklenecek: Reservations, FrontDesk, Guests... *@
+                            @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager) || User.IsInRole(Roles.HousekeepingStaff) || User.IsInRole(Roles.Receptionist))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Housekeeping" asp-action="Index">Temizlik</a></li>
+                            }
+                            <li class="nav-item"><a class="nav-link" asp-controller="Maintenance" asp-action="Index">Bakım</a></li>
+                            @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Index">Raporlar</a></li>
+                            }
                         </ul>
                         <div class="d-flex align-items-center gap-3">
                             <span class="navbar-text text-light small">@fullName</span>

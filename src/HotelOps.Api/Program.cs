@@ -31,6 +31,7 @@ builder.Services.AddHealthChecks();
 var app = builder.Build();
 
 // --- HTTP pipeline (sıra önemlidir!) ---
+app.UseMiddleware<HotelOps.Api.Infrastructure.CorrelationIdMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages(); // 401/403/404 gibi gövdesiz cevaplar da ProblemDetails olarak döner
 

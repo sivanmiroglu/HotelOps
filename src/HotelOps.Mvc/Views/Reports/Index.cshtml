@@ -1,0 +1,45 @@
+@using HotelOps.Application.Features.Reports
+@model (ReportQuery Query, ReportDto? Report)
+@{
+    ViewData["Title"] = "Raporlar";
+    var hotels = (IEnumerable<SelectListItem>)ViewData["Hotels"]!;
+    var r = Model.Report;
+}
+<h1 class="h3 mb-3">Performans raporu</h1>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3"><label class="form-label">Otel</label><select name="hotelId" class="form-select" asp-items="hotels"></select></div>
+    <div class="col-md-2"><label class="form-label">Başlangıç</label><input type="date" name="from" value="@Model.Query.From.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Bitiş</label><input type="date" name="to" value="@Model.Query.To.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Göster</button></div>
+</form>
+<div asp-validation-summary="All" class="text-danger"></div>
+@if (r is not null)
+{
+    <div class="row g-3 mb-3">
+        @foreach (var (title, value, hint) in new[] {
+            ("Doluluk", $"%{r.OccupancyPercent}", $"{r.SoldRoomNights} / {r.AvailableRoomNights} oda-gece"),
+            ("ADR", r.Adr.ToString("N2"), "Oda geliri / satılan oda-gece"),
+            ("RevPAR", r.RevPar.ToString("N2"), "Oda geliri / satılabilir oda-gece"),
+            ("Oda geliri", r.RoomRevenue.ToString("N2"), "Vergisiz, indirim düşülmüş"),
+            ("İptal oranı", $"%{r.CancellationRatePercent}", $"{r.Cancelled} / {r.Reservations} rezervasyon"),
+            ("No-show oranı", $"%{r.NoShowRatePercent}", $"{r.NoShows} / {r.Reservations} rezervasyon") })
+        {
+            <div class="col-6 col-lg-2"><div class="card shadow-sm h-100"><div class="card-body p-2">
+                <div class="text-muted small">@title</div><div class="fs-4 fw-semibold">@value</div><div class="small text-muted">@hint</div>
+            </div></div></div>
+        }
+    </div>
+    <div class="card shadow-sm">
+        <table class="table table-sm mb-0">
+            <thead class="table-light"><tr><th>Tarih</th><th class="text-end">Satılan</th><th class="text-end">Satılabilir</th><th style="width: 40%">Doluluk</th><th class="text-end">Gelir</th></tr></thead>
+            @foreach (var d in r.Daily)
+            {
+                <tr>
+                    <td>@d.Date.ToString("dd.MM.yyyy ddd")</td><td class="text-end">@d.SoldRooms</td><td class="text-end">@d.AvailableRooms</td>
+                    <td><div class="progress" role="progressbar" aria-label="Doluluk" aria-valuenow="@d.OccupancyPercent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: @(Math.Min(100, d.OccupancyPercent).ToString(System.Globalization.CultureInfo.InvariantCulture))%">%@d.OccupancyPercent</div></div></td>
+                    <td class="text-end">@d.RoomRevenue.ToString("N2")</td>
+                </tr>
+            }
+        </table>
+    </div>
+}

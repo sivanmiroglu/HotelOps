@@ -1,0 +1,72 @@
+@using HotelOps.Application.Common.Models
+@using HotelOps.Application.Features.Operations
+@using HotelOps.Domain.Enums
+@model (PagedResult<HousekeepingTaskDto> Result, HousekeepingTaskQuery Query)
+@{
+    ViewData["Title"] = "Temizlik";
+    var isManager = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager);
+    var canWork = isManager || User.IsInRole(Roles.HousekeepingStaff);
+    var staff = ViewData["Staff"] as List<SelectListItem> ?? [];
+    var rooms = ViewData["Rooms"] as List<SelectListItem> ?? [];
+}
+<h1 class="h3 mb-3">Temizlik görevleri <span class="text-muted fs-6">(@Model.Result.TotalCount)</span></h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-2"><input name="search" value="@Model.Query.Search" class="form-control" placeholder="Oda no" /></div>
+    <div class="col-auto form-check mt-2 ms-2"><input type="checkbox" name="assignedToMe" value="true" class="form-check-input" id="me" checked="@Model.Query.AssignedToMe" /><label for="me" class="form-check-label">Sadece bana atananlar</label></div>
+    <div class="col-auto form-check mt-2"><input type="checkbox" name="onlyOpen" value="false" class="form-check-input" id="all" checked="@(!Model.Query.OnlyOpen)" /><label for="all" class="form-check-label">Tamamlananları da göster</label></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrele</button></div>
+</form>
+@if (isManager)
+{
+    <form asp-action="Create" method="post" class="row g-2 mb-3">
+        <div class="col-md-3"><select name="roomId" class="form-select" asp-items="rooms"></select></div>
+        <div class="col-md-2"><select name="type" class="form-select" asp-items="Html.GetEnumSelectList<HousekeepingTaskType>()"></select></div>
+        <div class="col-md-1"><select name="priority" class="form-select"><option value="1">Yüksek</option><option value="2" selected>Normal</option><option value="3">Düşük</option></select></div>
+        <div class="col-md-3"><input name="notes" class="form-control" placeholder="Not" /></div>
+        <div class="col-auto"><button class="btn btn-primary">+ Görev</button></div>
+    </form>
+}
+<div class="card shadow-sm">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light"><tr><th>Oda</th><th>Tür</th><th>Öncelik</th><th>Tarih</th><th>Durum</th><th>Atanan</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var t in Model.Result.Items)
+        {
+            <tr>
+                <td><strong>@t.RoomNumber</strong> <partial name="_RoomStatusBadge" model="t.RoomStatus" /></td>
+                <td>@t.Type <div class="small text-muted">@t.Notes</div></td>
+                <td>@(t.Priority == 1 ? "Yüksek" : t.Priority == 2 ? "Normal" : "Düşük")</td>
+                <td>@t.ScheduledDate.ToString("dd.MM")</td>
+                <td><span class="badge text-bg-light">@t.Status</span></td>
+                <td>
+                    @if (isManager && t.Status is HousekeepingStatus.Pending or HousekeepingStatus.Assigned)
+                    {
+                        <form asp-action="Assign" asp-route-id="@t.Id" method="post" class="d-flex gap-1">
+                            <select name="userId" class="form-select form-select-sm"><option value="">— atanmadı —</option>
+                                @foreach (var s in staff) { <option value="@s.Value" selected="@(s.Value == t.AssignedToUserId)">@s.Text</option> }
+                            </select>
+                            <button class="btn btn-sm btn-outline-secondary">Ata</button>
+                        </form>
+                    }
+                    else { @t.AssignedToName }
+                </td>
+                <td class="text-end text-nowrap">
+                    @if (canWork && t.Status is HousekeepingStatus.Pending or HousekeepingStatus.Assigned)
+                    {
+                        <form asp-action="Start" asp-route-id="@t.Id" method="post" class="d-inline"><button class="btn btn-sm btn-primary">Başla</button></form>
+                    }
+                    @if (canWork && t.Status == HousekeepingStatus.InProgress)
+                    {
+                        <form asp-action="Complete" asp-route-id="@t.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Tamamla</button></form>
+                    }
+                    @if (isManager && t.Status is HousekeepingStatus.Pending or HousekeepingStatus.Assigned)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@t.Id" method="post" class="d-inline"><button class="btn btn-sm btn-outline-danger">İptal</button></form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<div class="mt-3"><partial name="_Pager" model="new PagerModel(Context.Request, Model.Result.PageNumber, Model.Result.TotalPages, Model.Result.TotalCount)" /></div>
