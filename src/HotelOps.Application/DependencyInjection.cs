@@ -1,4 +1,7 @@
 using FluentValidation;
+using HotelOps.Application.Features.Hotels;
+using HotelOps.Application.Features.Rooms;
+using HotelOps.Application.Features.RoomTypes;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HotelOps.Application;
@@ -10,6 +13,11 @@ public static class DependencyInjection
     {
         // Bu assembly'deki tüm AbstractValidator<T> sınıflarını otomatik bulup kaydeder.
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
+
+        // Use-case servisleri. Scoped: her HTTP isteği için bir örnek (DbContext ile aynı ömür).
+        services.AddScoped<IHotelService, HotelService>();
+        services.AddScoped<IRoomTypeService, RoomTypeService>();
+        services.AddScoped<IRoomService, RoomService>();
 
         return services;
     }

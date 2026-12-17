@@ -53,6 +53,8 @@ Parola hepsi için: **`Password123!`**
 | `maintenance@hotelops.local` | MaintenanceStaff | HotelOps Istanbul |
 | `reception.antalya@hotelops.local` | Receptionist | HotelOps Antalya |
 
+Örnek oda envanteri (Doküman 50.3–50.4): İstanbul'da 101–103 Standard, 201–202 Deluxe, 301 Suite; Antalya'da 101–102 Standard, 201 Family Room.
+
 ### API'yi Swagger'dan denemek
 
 1. http://localhost:5080/swagger adresini açın.
@@ -141,7 +143,7 @@ dotnet ef migrations add <AnlamliIsim> --project src/HotelOps.Infrastructure --o
 | Sprint | Kapsam | Durum |
 |---|---|---|
 | 1 | Foundation: solution, katmanlar, DbContext, Identity, JWT + Cookie auth, rol seed | ✅ |
-| 2 | Hotel Inventory: otel, oda tipi, oda, oda durumu | ⏳ |
+| 2 | Hotel Inventory: otel, oda tipi, oda, oda durumu | ✅ |
 | 3 | Guest: misafir CRUD, arama, profil | ⏳ |
 | 4 | Rate Management: fiyat planları, tarih bazlı fiyat | ⏳ |
 | 5 | Availability: müsaitlik algoritması ve API | ⏳ |

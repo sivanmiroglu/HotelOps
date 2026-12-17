@@ -1,0 +1,14 @@
+@model HotelOps.Domain.Enums.RoomStatus
+@{
+    var css = Model switch
+    {
+        HotelOps.Domain.Enums.RoomStatus.Ready => "text-bg-success",
+        HotelOps.Domain.Enums.RoomStatus.Occupied => "text-bg-primary",
+        HotelOps.Domain.Enums.RoomStatus.Dirty => "text-bg-warning",
+        HotelOps.Domain.Enums.RoomStatus.Cleaning => "text-bg-info",
+        HotelOps.Domain.Enums.RoomStatus.OutOfService => "text-bg-danger",
+        HotelOps.Domain.Enums.RoomStatus.Maintenance => "text-bg-secondary",
+        _ => "text-bg-light",
+    };
+}
+<span class="badge @css">@Model</span>

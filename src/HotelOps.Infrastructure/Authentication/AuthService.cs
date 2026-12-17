@@ -1,4 +1,6 @@
+using FluentValidation;
 using HotelOps.Application.Common.Exceptions;
+using HotelOps.Application.Common.Validation;
 using HotelOps.Application.Features.Auth;
 using HotelOps.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -10,6 +12,7 @@ public sealed class AuthService(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
     IJwtTokenGenerator tokenGenerator,
+    IValidator<LoginRequest> validator,
     ILogger<AuthService> logger) : IAuthService
 {
     // Güvenlik: "Bu e-posta yok" ile "parola yanlış" ayrımını dışarıya söylemeyiz.
@@ -18,6 +21,8 @@ public sealed class AuthService(
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAppAsync(request, cancellationToken);
+
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user is null || !user.IsActive)
         {

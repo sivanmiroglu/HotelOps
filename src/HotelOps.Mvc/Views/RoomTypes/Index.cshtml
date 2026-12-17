@@ -1,0 +1,64 @@
+@model RoomTypeListViewModel
+@{
+    ViewData["Title"] = "Oda Tipleri";
+    var canEdit = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager);
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Oda Tipleri</h1>
+    @if (canEdit)
+    {
+        <a asp-action="Create" asp-route-hotelId="@Model.Query.HotelId" class="btn btn-primary">+ Yeni oda tipi</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3 align-items-center">
+    @if (isAdmin)
+    {
+        <div class="col-auto">
+            <select name="hotelId" asp-items="Model.Hotels" class="form-select"><option value="">Tüm oteller</option></select>
+        </div>
+    }
+    <div class="col-auto"><input name="search" value="@Model.Query.Search" class="form-control" placeholder="Ad veya kod ara" /></div>
+    <div class="col-auto form-check ms-2">
+        <input class="form-check-input" type="checkbox" name="includeInactive" value="true" id="inc" @(Model.Query.IncludeInactive ? "checked" : "") />
+        <label class="form-check-label" for="inc">Pasifleri göster</label>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Filtrele</button></div>
+</form>
+
+<div class="card shadow-sm">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+            <tr>
+                @if (isAdmin) { <th>Otel</th> }
+                <th>Kod</th><th>Ad</th><th>Kapasite</th><th>Yatak</th><th class="text-end">Taban fiyat</th><th class="text-end">Oda sayısı</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var t in Model.Result.Items)
+        {
+            <tr class="@(t.IsActive ? "" : "text-muted")">
+                @if (isAdmin) { <td>@t.HotelName</td> }
+                <td><code>@t.Code</code></td>
+                <td>@t.Name @if (!t.IsActive) { <span class="badge text-bg-secondary">Pasif</span> }</td>
+                <td>@t.BaseCapacity kişi <span class="small text-muted">(maks. @t.MaxAdults yetişkin + @t.MaxChildren çocuk)</span></td>
+                <td>@t.BedInfo</td>
+                <td class="text-end">@t.BasePrice.ToString("N2")</td>
+                <td class="text-end">@t.RoomCount</td>
+                <td class="text-end">
+                    @if (canEdit)
+                    {
+                        <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Result.Items.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted py-4">Kayıt yok.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+<div class="mt-3"><partial name="_Pager" model="new PagerModel(Context.Request, Model.Result.PageNumber, Model.Result.TotalPages, Model.Result.TotalCount)" /></div>

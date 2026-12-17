@@ -27,6 +27,7 @@ public sealed class DataSeeder(
         await SeedRolesAsync();
         var (istanbul, antalya) = await SeedHotelsAsync(cancellationToken);
         await SeedUsersAsync(istanbul, antalya);
+        await SeedRoomInventoryAsync(istanbul, antalya, cancellationToken);
     }
 
     private async Task SeedRolesAsync()
@@ -86,6 +87,43 @@ public sealed class DataSeeder(
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Seeded hotel {HotelCode}", hotel.Code);
         return hotel;
+    }
+
+    /// <summary>Doküman 50.3 ve 50.4: örnek oda tipleri ve odalar.</summary>
+    private async Task SeedRoomInventoryAsync(Hotel istanbul, Hotel antalya, CancellationToken ct)
+    {
+        if (await db.RoomTypes.AnyAsync(ct))
+            return;
+
+        var standard = NewRoomType(istanbul, "Standard", "STD", "1 Double or 2 Single", baseCapacity: 2, maxAdults: 2, maxChildren: 1, 3000m);
+        var deluxe = NewRoomType(istanbul, "Deluxe", "DLX", "1 King", baseCapacity: 2, maxAdults: 3, maxChildren: 2, 4250m);
+        var suite = NewRoomType(istanbul, "Suite", "STE", "1 King + Sofa Bed", baseCapacity: 2, maxAdults: 4, maxChildren: 2, 7500m);
+        var aytStandard = NewRoomType(antalya, "Standard", "STD", "1 Double", baseCapacity: 2, maxAdults: 2, maxChildren: 1, 2800m);
+        var aytFamily = NewRoomType(antalya, "Family Room", "FAM", "1 Double + 2 Single", baseCapacity: 4, maxAdults: 4, maxChildren: 3, 5200m);
+
+        db.RoomTypes.AddRange(standard, deluxe, suite, aytStandard, aytFamily);
+
+        db.Rooms.AddRange(
+            NewRoom(standard, "101", "1"), NewRoom(standard, "102", "1"), NewRoom(standard, "103", "1"),
+            NewRoom(deluxe, "201", "2"), NewRoom(deluxe, "202", "2"),
+            NewRoom(suite, "301", "3"),
+            NewRoom(aytStandard, "101", "1"), NewRoom(aytStandard, "102", "1"),
+            NewRoom(aytFamily, "201", "2"));
+
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Seeded room types and rooms");
+
+        static RoomType NewRoomType(Hotel hotel, string name, string code, string bed,
+            int baseCapacity, int maxAdults, int maxChildren, decimal basePrice) => new()
+        {
+            Hotel = hotel, Name = name, Code = code, BedInfo = bed,
+            BaseCapacity = baseCapacity, MaxAdults = maxAdults, MaxChildren = maxChildren, BasePrice = basePrice,
+        };
+
+        static Room NewRoom(RoomType type, string number, string floor) => new()
+        {
+            Hotel = type.Hotel, RoomType = type, RoomNumber = number, Floor = floor,
+        };
     }
 
     private async Task SeedUsersAsync(Hotel istanbul, Hotel antalya)

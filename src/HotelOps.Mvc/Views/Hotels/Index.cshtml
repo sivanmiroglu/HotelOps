@@ -1,0 +1,52 @@
+@model HotelListViewModel
+@{
+    ViewData["Title"] = "Oteller";
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Oteller</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni otel</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input name="search" value="@Model.Query.Search" class="form-control" placeholder="Ad veya kod ara" /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Ara</button></div>
+</form>
+
+<div class="card shadow-sm">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+            <tr><th>Kod</th><th>Ad</th><th>Check-in / out</th><th>Para birimi</th><th>Vergi</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var h in Model.Result.Items)
+        {
+            <tr class="@(h.IsActive ? "" : "text-muted")">
+                <td><code>@h.Code</code></td>
+                <td>@h.Name<div class="small text-muted">@h.Email · @h.Phone</div></td>
+                <td>@h.CheckInTime.ToString("HH:mm") / @h.CheckOutTime.ToString("HH:mm")</td>
+                <td>@h.CurrencyCode</td>
+                <td>%@((h.TaxRate * 100).ToString("0.##"))</td>
+                <td>@(h.IsActive ? "Aktif" : "Pasif")</td>
+                <td class="text-end">
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        @if (h.IsActive)
+                        {
+                            <form asp-action="Deactivate" asp-route-id="@h.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('@h.Name pasif yapılsın mı?');">
+                                <button class="btn btn-sm btn-outline-danger">Pasif yap</button>
+                            </form>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<div class="mt-3"><partial name="_Pager" model="new PagerModel(Context.Request, Model.Result.PageNumber, Model.Result.TotalPages, Model.Result.TotalCount)" /></div>

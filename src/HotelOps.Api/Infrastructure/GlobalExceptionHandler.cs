@@ -1,4 +1,6 @@
 using HotelOps.Application.Common.Exceptions;
+using HotelOps.Domain.Exceptions;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +34,23 @@ public sealed class GlobalExceptionHandler(
                 Title = ex.Title,
                 Detail = ex.Message,
                 Type = ErrorTypeBaseUri + ex.ErrorType,
+            },
+            // Domain kuralı ihlali (örn. Dirty oda doğrudan Ready yapılamaz): kaydın mevcut durumu izin vermiyor -> 409.
+            DomainException ex => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Domain rule violation",
+                Detail = ex.Message,
+                Type = ErrorTypeBaseUri + ex.ErrorType,
+            },
+            // Unique index ihlali (2601/2627): servisteki ön kontrolü iki eşzamanlı istek birlikte geçtiyse
+            // veritabanı ikincisini reddeder. Kullanıcıya 500 değil anlamlı bir 409 dönüyoruz.
+            DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } } => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Duplicate record",
+                Detail = "A record with the same unique value already exists.",
+                Type = ErrorTypeBaseUri + "duplicate",
             },
             // EF Core RowVersion çakışması: başka biri kaydı biz okuduktan sonra değiştirmiş (Doküman Bölüm 43).
             DbUpdateConcurrencyException => new ProblemDetails

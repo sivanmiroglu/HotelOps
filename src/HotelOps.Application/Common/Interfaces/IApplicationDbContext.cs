@@ -1,5 +1,6 @@
 using HotelOps.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace HotelOps.Application.Common.Interfaces;
 
@@ -11,6 +12,15 @@ namespace HotelOps.Application.Common.Interfaces;
 public interface IApplicationDbContext
 {
     DbSet<Hotel> Hotels { get; }
+    DbSet<RoomType> RoomTypes { get; }
+    DbSet<Room> Rooms { get; }
+
+    /// <summary>
+    /// Bir entity'nin EF Core takip bilgisine erişim. Concurrency kontrolünde
+    /// istemciden gelen RowVersion'ı "orijinal değer" olarak ayarlamak için kullanıyoruz.
+    /// (DbContext.Entry metodu bu imzayı zaten karşılar.)
+    /// </summary>
+    EntityEntry<TEntity> Entry<TEntity>(TEntity entity) where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
