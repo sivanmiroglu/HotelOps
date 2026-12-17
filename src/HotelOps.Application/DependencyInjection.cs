@@ -1,5 +1,9 @@
 using FluentValidation;
+using HotelOps.Application.Common.Time;
+using HotelOps.Application.Features.Guests;
 using HotelOps.Application.Features.Hotels;
+using HotelOps.Application.Features.Pricing;
+using HotelOps.Application.Features.Rates;
 using HotelOps.Application.Features.Rooms;
 using HotelOps.Application.Features.RoomTypes;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +22,10 @@ public static class DependencyInjection
         services.AddScoped<IHotelService, HotelService>();
         services.AddScoped<IRoomTypeService, RoomTypeService>();
         services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IGuestService, GuestService>();
+        services.AddScoped<IRatePlanService, RatePlanService>();
+        services.AddScoped<IPricingService, PricingService>();
+        services.AddScoped<IHotelClock, HotelClock>();
 
         return services;
     }

@@ -14,6 +14,9 @@ public interface IApplicationDbContext
     DbSet<Hotel> Hotels { get; }
     DbSet<RoomType> RoomTypes { get; }
     DbSet<Room> Rooms { get; }
+    DbSet<Guest> Guests { get; }
+    DbSet<RatePlan> RatePlans { get; }
+    DbSet<RatePlanPrice> RatePlanPrices { get; }
 
     /// <summary>
     /// Bir entity'nin EF Core takip bilgisine erişim. Concurrency kontrolünde

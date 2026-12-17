@@ -1,0 +1,48 @@
+@using HotelOps.Application.Features.Rates
+@model (RatePlanDto Plan, long RoomTypeId, DateOnly Start, IReadOnlyList<DailyPriceDto> Prices)
+@{
+    var lookupItems = (IEnumerable<SelectListItem>)ViewData["RoomTypes"]!; ViewData["Title"] = $"Fiyat takvimi - {Model.Plan.Name}"; }
+<h1 class="h3 mb-3">Fiyat takvimi <small class="text-muted">@Model.Plan.Code - @Model.Plan.Name</small></h1>
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="id" value="@Model.Plan.Id" />
+    <div class="col-auto"><select name="roomTypeId" asp-items="lookupItems" class="form-select"></select></div>
+    <div class="col-auto"><input type="date" name="month" value="@Model.Start.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Göster</button></div>
+</form>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+            @foreach (var p in Model.Prices)
+            {
+                var weekend = p.Date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+                <div class="border rounded p-2 text-center @(p.IsOverride ? "" : "bg-light text-muted")" style="width:6.5rem">
+                    <div class="small @(weekend ? "text-danger" : "")">@p.Date.ToString("dd MMM ddd")</div>
+                    <div class="fw-semibold">@p.Price.ToString("N0")</div>
+                </div>
+            }
+            </div>
+            <div class="small text-muted mt-2">Gri kutular: o gün için özel fiyat yok, oda tipinin taban fiyatı kullanılır.</div>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <form asp-action="SetPrices" asp-route-id="@Model.Plan.Id" method="post" class="card shadow-sm">
+            <div class="card-header">Toplu fiyat gir</div>
+            <div class="card-body">
+                <input type="hidden" name="RoomTypeId" value="@Model.RoomTypeId" />
+                <div class="mb-2"><label class="form-label">Başlangıç</label><input type="date" name="From" value="@Model.Start.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                <div class="mb-2"><label class="form-label">Bitiş</label><input type="date" name="To" value="@Model.Start.AddDays(6).ToString("yyyy-MM-dd")" class="form-control" /></div>
+                <div class="mb-2"><label class="form-label">Gecelik fiyat</label><input type="number" step="0.01" name="Price" class="form-control" /></div>
+                <div class="mb-2">
+                    <label class="form-label">Günler (boş = hepsi)</label><br />
+                    @foreach (var d in Enum.GetValues<DayOfWeek>())
+                    {
+                        <label class="me-2 small"><input type="checkbox" name="DaysOfWeek" value="@d" /> @d.ToString()[..3]</label>
+                    }
+                </div>
+                <div class="small text-muted">Mevcut rezervasyonların fiyatı değişmez.</div>
+            </div>
+            <div class="card-footer"><button class="btn btn-primary w-100">Kaydet</button></div>
+        </form>
+    </div>
+</div>

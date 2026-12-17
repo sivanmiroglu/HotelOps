@@ -1,5 +1,6 @@
 using HotelOps.Domain.Common;
 using HotelOps.Domain.Entities;
+using HotelOps.Domain.Enums;
 using HotelOps.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,8 @@ public sealed class DataSeeder(
         var (istanbul, antalya) = await SeedHotelsAsync(cancellationToken);
         await SeedUsersAsync(istanbul, antalya);
         await SeedRoomInventoryAsync(istanbul, antalya, cancellationToken);
+        await SeedRatePlansAsync(cancellationToken);
+        await SeedGuestsAsync(cancellationToken);
     }
 
     private async Task SeedRolesAsync()
@@ -124,6 +127,72 @@ public sealed class DataSeeder(
         {
             Hotel = type.Hotel, RoomType = type, RoomNumber = number, Floor = floor,
         };
+    }
+
+    /// <summary>
+    /// Her otel için 3 plan + önümüzdeki 120 gün için tarih bazlı fiyatlar (Doküman FR-013/FR-014).
+    /// BAR fiyatı: hafta içi taban fiyat, Cuma-Cumartesi geceleri +%15. Böylece "fiyat günden güne değişiyor" senaryosu hazır.
+    /// </summary>
+    private async Task SeedRatePlansAsync(CancellationToken ct)
+    {
+        if (await db.RatePlans.AnyAsync(ct))
+            return;
+
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        foreach (var hotel in await db.Hotels.ToListAsync(ct))
+        {
+            var bar = new RatePlan
+            {
+                Hotel = hotel, Name = "Flexible (Room Only)", Code = "BAR", IsRefundable = true,
+                FreeCancellationDays = 2, LateCancellationFeePercent = 0.50m, RequiredDepositPercent = 0m,
+                CancellationPolicy = "Girişe 2 gün kalaya kadar ücretsiz iptal, sonrasında toplam tutarın %50'si.",
+            };
+            var bb = new RatePlan
+            {
+                Hotel = hotel, Name = "Bed & Breakfast", Code = "BB", IsRefundable = true,
+                FreeCancellationDays = 3, LateCancellationFeePercent = 1m, RequiredDepositPercent = 0.30m,
+                CancellationPolicy = "Girişe 3 gün kalaya kadar ücretsiz iptal. %30 kapora check-in öncesi zorunludur.",
+            };
+            var nrf = new RatePlan
+            {
+                Hotel = hotel, Name = "Non-Refundable", Code = "NRF", IsRefundable = false, MinimumStay = 2,
+                RequiredDepositPercent = 1m, CancellationPolicy = "İade edilemez. En az 2 gece. Tamamı peşin ödenir.",
+            };
+            db.RatePlans.AddRange(bar, bb, nrf);
+
+            foreach (var type in await db.RoomTypes.Where(t => t.HotelId == hotel.Id).ToListAsync(ct))
+            {
+                for (var d = today; d < today.AddDays(120); d = d.AddDays(1))
+                {
+                    var weekend = d.DayOfWeek is DayOfWeek.Friday or DayOfWeek.Saturday;
+                    var barPrice = Math.Round(type.BasePrice * (weekend ? 1.15m : 1m), 0);
+                    db.RatePlanPrices.Add(new RatePlanPrice { RatePlan = bar, RoomTypeId = type.Id, Date = d, Price = barPrice });
+                    db.RatePlanPrices.Add(new RatePlanPrice { RatePlan = bb, RoomTypeId = type.Id, Date = d, Price = barPrice + 600m });
+                    db.RatePlanPrices.Add(new RatePlanPrice { RatePlan = nrf, RoomTypeId = type.Id, Date = d, Price = Math.Round(barPrice * 0.85m, 0) });
+                }
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Seeded rate plans and daily prices");
+    }
+
+    private async Task SeedGuestsAsync(CancellationToken ct)
+    {
+        if (await db.Guests.AnyAsync(ct))
+            return;
+
+        db.Guests.AddRange(
+            new Guest { FirstName = "Mehmet", LastName = "Yilmaz", Email = "mehmet.yilmaz@example.com", Phone = "+90 532 000 0001",
+                        IdentityType = IdentityType.NationalId, IdentityNumber = "10000000146", Nationality = "TR", BirthDate = new DateOnly(1985, 4, 12) },
+            new Guest { FirstName = "Elif", LastName = "Sahin", Email = "elif.sahin@example.com", Phone = "+90 533 000 0002",
+                        IdentityType = IdentityType.NationalId, IdentityNumber = "20000000222", Nationality = "TR", BirthDate = new DateOnly(1990, 9, 3) },
+            new Guest { FirstName = "John", LastName = "Smith", Email = "john.smith@example.com", Phone = "+44 7700 900001",
+                        IdentityType = IdentityType.Passport, IdentityNumber = "GB1234567", Nationality = "GB" },
+            new Guest { FirstName = "Anna", LastName = "Muller", Email = "anna.muller@example.com", Nationality = "DE" }); // kimliği eksik: check-in testleri için
+
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Seeded guests");
     }
 
     private async Task SeedUsersAsync(Hotel istanbul, Hotel antalya)
