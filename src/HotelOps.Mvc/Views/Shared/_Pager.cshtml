@@ -1,0 +1,16 @@
+@model PagerModel
+@* Sayfalama bileşeni. Mevcut query string'i koruyup sadece pageNumber'ı değiştirir. *@
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Sayfalama">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@Model.UrlFor(Model.PageNumber - 1)">Önceki</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">@Model.PageNumber / @Model.TotalPages</span></li>
+            <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@Model.UrlFor(Model.PageNumber + 1)">Sonraki</a>
+            </li>
+        </ul>
+    </nav>
+}

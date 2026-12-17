@@ -28,7 +28,22 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
                             </li>
-                            @* Diğer menüler ilgili sprintlerde eklenecek: Reservations, FrontDesk, Rooms, Guests... *@
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Rooms" asp-action="Index">Odalar</a>
+                            </li>
+                            @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager) || User.IsInRole(Roles.Receptionist))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="RoomTypes" asp-action="Index">Oda Tipleri</a>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Hotels" asp-action="Index">Oteller</a>
+                                </li>
+                            }
+                            @* Diğer menüler ilgili sprintlerde eklenecek: Reservations, FrontDesk, Guests... *@
                         </ul>
                         <div class="d-flex align-items-center gap-3">
                             <span class="navbar-text text-light small">@fullName</span>
@@ -43,6 +58,20 @@
     }
     <div class="container">
         <main role="main" class="pb-3">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @success
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>

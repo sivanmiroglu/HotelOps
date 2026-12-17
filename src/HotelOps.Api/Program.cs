@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using HotelOps.Api.Infrastructure;
 using HotelOps.Application;
 using HotelOps.Infrastructure;
@@ -10,7 +11,11 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // --- Web API ---
-builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
+builder.Services
+    // Validation controller'da değil, Application servislerinin içinde yapılır: API ve MVC aynı kuralları kullanır.
+    .AddControllers()
+    // Enum'lar JSON'da sayı yerine isim olarak: "status": "Ready" (Doküman 18.2 örneğindeki gibi).
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails(options =>
 {
     // Her hata cevabına traceId ekle: kullanıcı hata bildirirken bu ID ile loglarda arama yapılır.

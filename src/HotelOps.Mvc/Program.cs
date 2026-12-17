@@ -1,6 +1,7 @@
 using HotelOps.Application;
 using HotelOps.Infrastructure;
 using HotelOps.Infrastructure.Persistence;
+using HotelOps.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -36,7 +37,13 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Tüm POST formlarında anti-forgery token kontrolü (CSRF koruması).
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add<AppExceptionFilter>();
+    // Doğrulama kuralları tek yerde: Application'daki FluentValidation validator'ları.
+    // MVC'nin "nullable olmayan string zorunludur" varsayılanını kapatıyoruz ki aynı hata iki kez, iki farklı dilde çıkmasın.
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 });
+
+builder.Services.AddScoped<LookupService>();
 
 var app = builder.Build();
 
