@@ -8,12 +8,17 @@ namespace HotelOps.Mvc.Controllers;
 
 /// <summary>/Guests — misafir listesi, profil, oluştur/düzenle (Doküman 34.7).</summary>
 [Authorize(Roles = Roles.Groups.FrontOffice)]
-public sealed class GuestsController(IGuestService guestService) : Controller
+public sealed class GuestsController(IGuestService guestService, HotelOps.Application.Features.Reservations.IReservationService reservations) : Controller
 {
     public async Task<IActionResult> Index([FromQuery] GuestListQuery query, CancellationToken ct) =>
         View((await guestService.GetListAsync(query, ct), query));
 
-    public async Task<IActionResult> Details(long id, CancellationToken ct) => View(await guestService.GetByIdAsync(id, ct));
+    public async Task<IActionResult> Details(long id, CancellationToken ct)
+    {
+        var guest = await guestService.GetByIdAsync(id, ct);
+        ViewData["History"] = (await reservations.GetListAsync(new() { GuestId = id, PageSize = 50 }, ct)).Items;
+        return View(guest);
+    }
 
     [HttpGet]
     public IActionResult Create() => View("Form", (Id: (long?)null, Request: new GuestRequest("", "", null, null, null, null, null, null, null, null)));

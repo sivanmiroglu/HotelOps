@@ -21,6 +21,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Guest> Guests => Set<Guest>();
     public DbSet<RatePlan> RatePlans => Set<RatePlan>();
     public DbSet<RatePlanPrice> RatePlanPrices => Set<RatePlanPrice>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -28,6 +30,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         // Persistence/Configurations klasöründeki tüm IEntityTypeConfiguration<T> sınıflarını uygular (Doküman Bölüm 41).
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        builder.HasSequence<long>(DocumentNumberGenerator.ReservationSequence).StartsAt(1);
+        builder.HasSequence<long>(DocumentNumberGenerator.InvoiceSequence).StartsAt(1);
 
         ApplySoftDeleteFilters(builder);
     }

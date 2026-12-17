@@ -1,3 +1,4 @@
+using HotelOps.Application.Features.Audit;
 using HotelOps.Application.Common.Exceptions;
 using HotelOps.Application.Common.Interfaces;
 using HotelOps.Application.Common.Models;
@@ -30,6 +31,7 @@ public sealed class RoomService(
     IValidator<CreateRoomRequest> createValidator,
     IValidator<UpdateRoomRequest> updateValidator,
     IValidator<ChangeRoomStatusRequest> statusValidator,
+    IAuditService audit,
     ILogger<RoomService> logger) : IRoomService
 {
     public async Task<PagedResult<RoomDto>> GetListAsync(RoomListQuery query, CancellationToken ct = default)
@@ -138,6 +140,7 @@ public sealed class RoomService(
 
         // Durum makinesi kuralı Domain'de: izin verilmeyen geçişte InvalidStateTransitionException (409).
         room.ChangeStatus(request.Status);
+        audit.Add("StatusChanged", nameof(Room), room.Id, room.HotelId, new { Status = from }, new { room.Status });
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Room {RoomNumber} status changed from {From} to {To} by {UserId}",

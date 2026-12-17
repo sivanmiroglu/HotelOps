@@ -22,3 +22,9 @@
         <dt class="col-sm-3">Notlar</dt><dd class="col-sm-9">@Model.Notes</dd>
     </dl>
 </div></div>
+@{ var history = ViewData["History"] as IEnumerable<HotelOps.Application.Features.Reservations.ReservationListItemDto>; }
+@if (history is not null)
+{
+    <h2 class="h5">Konaklama geçmişi</h2>
+    <div class="card shadow-sm"><partial name="~/Views/Reservations/_List.cshtml" model="history" /></div>
+}
