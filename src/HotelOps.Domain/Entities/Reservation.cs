@@ -57,6 +57,8 @@ public class Reservation : AuditableEntity, IHotelScoped
 
     public List<ReservationNight> Nights { get; } = [];
     public List<ReservationGuest> Guests { get; } = [];
+    public List<ReservationCharge> Charges { get; } = [];
+    public List<Payment> Payments { get; } = [];
 
     public int NightCount => CheckOutDate.DayNumber - CheckInDate.DayNumber;
 

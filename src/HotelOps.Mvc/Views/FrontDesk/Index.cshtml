@@ -1,0 +1,64 @@
+@using HotelOps.Application.Features.FrontDesk
+@using HotelOps.Domain.Enums
+@model (FrontDeskSummaryDto? Summary, IReadOnlyList<RoomRackItemDto> Rack)
+@{
+    ViewData["Title"] = "Ön Büro";
+    var hotels = (IEnumerable<SelectListItem>)ViewData["Hotels"]!;
+    string Css(RoomStatus s) => s switch
+    {
+        RoomStatus.Ready => "border-success", RoomStatus.Occupied => "border-primary", RoomStatus.Dirty => "border-warning",
+        RoomStatus.Cleaning => "border-info", _ => "border-danger",
+    };
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Ön Büro @if (Model.Summary is not null) { <small class="text-muted fs-6">@Model.Summary.Today.ToString("dd.MM.yyyy")</small> }</h1>
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <form method="get" class="d-flex gap-2"><select name="hotelId" class="form-select" asp-items="hotels"><option value="">Otel seçin</option></select><button class="btn btn-outline-secondary">Göster</button></form>
+    }
+</div>
+@if (Model.Summary is { } s)
+{
+    <div class="row g-3 mb-4">
+        @foreach (var (title, list, css) in new[] { ("Bugün gelecekler", s.Arrivals, "primary"), ("Bugün çıkacaklar", s.Departures, "warning"), ("İçeride", s.InHouse, "success") })
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100 border-@css">
+                    <div class="card-header d-flex justify-content-between"><strong>@title</strong><span class="badge text-bg-@css">@list.Count</span></div>
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var r in list)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <a asp-controller="Reservations" asp-action="Details" asp-route-id="@r.Id">@r.GuestName</a>
+                                <span>@(r.RoomNumber ?? "oda yok") · @r.CheckOutDate.ToString("dd.MM")</span>
+                            </li>
+                        }
+                        @if (list.Count == 0) { <li class="list-group-item text-muted">Kayıt yok</li> }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+    <h2 class="h5">Room rack</h2>
+    <div class="row g-2">
+        @foreach (var room in Model.Rack)
+        {
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card h-100 border-2 @Css(room.Status) @(room.IsActive ? "" : "opacity-50")">
+                    <div class="card-body p-2 small">
+                        <div class="d-flex justify-content-between"><strong class="fs-5">@room.RoomNumber</strong><partial name="_RoomStatusBadge" model="room.Status" /></div>
+                        <div class="text-muted">@room.RoomTypeName</div>
+                        @if (room.CurrentReservationId is { } cur)
+                        {
+                            <div><a asp-controller="Reservations" asp-action="Details" asp-route-id="@cur">@room.CurrentGuest</a> → @room.CurrentCheckOut?.ToString("dd.MM")</div>
+                        }
+                        @if (room.ArrivalReservationId is { } arr)
+                        {
+                            <div class="text-primary">Gelecek: <a asp-controller="Reservations" asp-action="Details" asp-route-id="@arr">@room.ArrivalGuest</a></div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

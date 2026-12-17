@@ -23,6 +23,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<RatePlanPrice> RatePlanPrices => Set<RatePlanPrice>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ReservationCharge> ReservationCharges => Set<ReservationCharge>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<HousekeepingTask> HousekeepingTasks => Set<HousekeepingTask>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

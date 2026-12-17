@@ -1,0 +1,28 @@
+@using HotelOps.Application.Features.FrontDesk
+@model InvoiceDto
+@{ ViewData["Title"] = Model.InvoiceNumber; }
+<div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+    <a asp-controller="Reservations" asp-action="Details" asp-route-id="@Model.ReservationId" class="btn btn-link">← Rezervasyon</a>
+    <button onclick="window.print()" class="btn btn-outline-secondary">Yazdır</button>
+</div>
+<div class="card shadow-sm" style="max-width: 860px"><div class="card-body">
+    <div class="d-flex justify-content-between mb-4">
+        <div><h1 class="h4 mb-0">@Model.HotelName</h1><div class="text-muted">FATURA</div></div>
+        <div class="text-end"><div class="fw-bold">@Model.InvoiceNumber</div><div>@Model.IssuedAt.ToString("dd.MM.yyyy HH:mm") UTC</div><div>Rez. @Model.ReservationNumber</div></div>
+    </div>
+    <p><strong>Misafir:</strong> @Model.GuestName</p>
+    <table class="table table-sm">
+        <thead><tr><th>Açıklama</th><th class="text-end">Adet</th><th class="text-end">Birim</th><th class="text-end">İndirim</th><th class="text-end">Vergi</th><th class="text-end">Toplam</th></tr></thead>
+        @foreach (var l in Model.Lines)
+        {
+            <tr><td>@l.Description</td><td class="text-end">@l.Quantity</td><td class="text-end">@l.UnitPrice.ToString("N2")</td><td class="text-end">@l.DiscountAmount.ToString("N2")</td><td class="text-end">@l.TaxAmount.ToString("N2")</td><td class="text-end">@l.TotalAmount.ToString("N2")</td></tr>
+        }
+    </table>
+    <dl class="row ms-auto" style="max-width: 320px">
+        <dt class="col-7">Ara toplam</dt><dd class="col-5 text-end">@Model.SubTotal.ToString("N2")</dd>
+        <dt class="col-7">İndirim</dt><dd class="col-5 text-end">-@Model.DiscountTotal.ToString("N2")</dd>
+        <dt class="col-7">Vergi</dt><dd class="col-5 text-end">@Model.TaxTotal.ToString("N2")</dd>
+        <dt class="col-7 fs-5">Genel toplam</dt><dd class="col-5 text-end fs-5 fw-bold">@Model.GrandTotal.ToString("N2") @Model.CurrencyCode</dd>
+        <dt class="col-7">Ödenen</dt><dd class="col-5 text-end">@Model.PaidAmount.ToString("N2")</dd>
+    </dl>
+</div></div>

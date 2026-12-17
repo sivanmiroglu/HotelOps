@@ -148,8 +148,8 @@ dotnet ef migrations add <AnlamliIsim> --project src/HotelOps.Infrastructure --o
 | 4 | Rate Management: fiyat planları, tarih bazlı fiyat | ✅ |
 | 5 | Availability: müsaitlik algoritması ve API | ✅ |
 | 6 | Reservation: oluşturma/güncelleme/iptal, overbooking önleme | ✅ |
-| 7 | Front Desk: oda atama, check-in, check-out, Room Rack | ⏳ |
-| 8 | Finance: ödeme, fatura, bakiye | ⏳ |
+| 7 | Front Desk: oda atama, check-in, check-out, Room Rack | ✅ |
+| 8 | Finance: ödeme, fatura, bakiye | ✅ |
 | 9 | Operations: housekeeping, bakım | ⏳ |
 | 10 | Quality: audit, logging, raporlar, testler | ⏳ |
 
