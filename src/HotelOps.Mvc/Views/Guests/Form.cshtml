@@ -1,0 +1,42 @@
+@using HotelOps.Application.Features.Guests
+@model (long? Id, GuestRequest Request)
+@{
+    var isEdit = Model.Id is not null;
+    ViewData["Title"] = isEdit ? "Misafiri düzenle" : "Yeni misafir";
+    var r = Model.Request;
+    string Err(string f) => ViewData.ModelState.TryGetValue("Request." + f, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : "";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" class="card shadow-sm">
+    <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Ad</label><input name="Request.FirstName" value="@r.FirstName" class="form-control" /><span class="text-danger small">@Err("FirstName")</span></div>
+            <div class="col-md-6"><label class="form-label">Soyad</label><input name="Request.LastName" value="@r.LastName" class="form-control" /><span class="text-danger small">@Err("LastName")</span></div>
+            <div class="col-md-6"><label class="form-label">E-posta</label><input name="Request.Email" value="@r.Email" class="form-control" /><span class="text-danger small">@Err("Email")</span></div>
+            <div class="col-md-6"><label class="form-label">Telefon</label><input name="Request.Phone" value="@r.Phone" class="form-control" /><span class="text-danger small">@Err("Phone")</span></div>
+            <div class="col-md-3">
+                <label class="form-label">Kimlik tipi</label>
+                <select name="Request.IdentityType" class="form-select">
+                    <option value="">-</option>
+                    @foreach (var t in Enum.GetValues<IdentityType>())
+                    {
+                        <option value="@t" selected="@(r.IdentityType == t)">@t</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Kimlik / pasaport no</label>
+                <input name="Request.IdentityNumber" class="form-control" autocomplete="off"
+                       placeholder="@(ViewData["MaskedIdentity"] is string m && m.Length > 0 ? $"Kayıtlı: {m} (değiştirmek için yazın)" : "")" />
+                <span class="text-danger small">@Err("IdentityNumber")</span>
+            </div>
+            <div class="col-md-4"><label class="form-label">Uyruk</label><input name="Request.Nationality" value="@r.Nationality" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">Doğum tarihi</label><input name="Request.BirthDate" type="date" value="@r.BirthDate?.ToString("yyyy-MM-dd")" class="form-control" /><span class="text-danger small">@Err("BirthDate")</span></div>
+            <div class="col-md-8"><label class="form-label">Adres</label><input name="Request.Address" value="@r.Address" class="form-control" /></div>
+            <div class="col-12"><label class="form-label">Özel notlar</label><textarea name="Request.Notes" class="form-control" rows="2">@r.Notes</textarea></div>
+        </div>
+    </div>
+    <div class="card-footer d-flex gap-2"><button class="btn btn-primary">Kaydet</button><a asp-action="Index" class="btn btn-outline-secondary">İptal</a></div>
+</form>

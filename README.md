@@ -144,8 +144,8 @@ dotnet ef migrations add <AnlamliIsim> --project src/HotelOps.Infrastructure --o
 |---|---|---|
 | 1 | Foundation: solution, katmanlar, DbContext, Identity, JWT + Cookie auth, rol seed | ✅ |
 | 2 | Hotel Inventory: otel, oda tipi, oda, oda durumu | ✅ |
-| 3 | Guest: misafir CRUD, arama, profil | ⏳ |
-| 4 | Rate Management: fiyat planları, tarih bazlı fiyat | ⏳ |
+| 3 | Guest: misafir CRUD, arama, profil | ✅ |
+| 4 | Rate Management: fiyat planları, tarih bazlı fiyat | ✅ |
 | 5 | Availability: müsaitlik algoritması ve API | ⏳ |
 | 6 | Reservation: oluşturma/güncelleme/iptal, overbooking önleme | ⏳ |
 | 7 | Front Desk: oda atama, check-in, check-out, Room Rack | ⏳ |

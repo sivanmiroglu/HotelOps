@@ -12,14 +12,14 @@ public static class FormErrors
     /// ValidationException alan bazlı hatalar taşır: her biri ilgili input'un altında görünür.
     /// Dönüş: hata bu yöntemle işlendiyse true (controller formu tekrar gösterir), değilse false (yukarı fırlat).
     /// </summary>
-    public static bool TryAddTo(ModelStateDictionary modelState, Exception exception)
+    public static bool TryAddTo(ModelStateDictionary modelState, Exception exception, string? prefix = null)
     {
         switch (exception)
         {
             case ValidationException ex:
                 foreach (var (field, messages) in ex.Errors)
                 foreach (var message in messages)
-                    modelState.AddModelError(field, message);
+                    modelState.AddModelError(prefix is null ? field : $"{prefix}.{field}", message);
                 return true;
             case NotFoundException or ForbiddenException:
                 return false; // AppExceptionFilter ele alır

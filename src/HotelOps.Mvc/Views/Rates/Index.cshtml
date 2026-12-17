@@ -1,0 +1,37 @@
+@using HotelOps.Application.Common.Models
+@using HotelOps.Application.Features.Rates
+@model (PagedResult<RatePlanDto> Result, RatePlanListQuery Query)
+@{
+    var lookupItems = (IEnumerable<SelectListItem>)ViewData["Hotels"]!; ViewData["Title"] = "Fiyat Planları"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Fiyat Planları</h1>
+    <a asp-action="Create" asp-route-hotelId="@Model.Query.HotelId" class="btn btn-primary">+ Yeni plan</a>
+</div>
+@if (User.IsInRole(Roles.Admin))
+{
+    <form method="get" class="row g-2 mb-3"><div class="col-auto">
+        <select name="hotelId" asp-items="lookupItems" class="form-select" onchange="this.form.submit()"><option value="">Tüm oteller</option></select>
+    </div></form>
+}
+<div class="card shadow-sm">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light"><tr><th>Kod</th><th>Ad</th><th>İade</th><th>Ücretsiz iptal</th><th>Kapora</th><th>Konaklama</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Result.Items)
+        {
+            <tr>
+                <td><code>@p.Code</code></td>
+                <td>@p.Name<div class="small text-muted">@p.CancellationPolicy</div></td>
+                <td>@(p.IsRefundable ? "Evet" : "Hayır")</td>
+                <td>@(p.IsRefundable ? $"{p.FreeCancellationDays} gün önce" : "-")</td>
+                <td>%@((p.RequiredDepositPercent * 100).ToString("0"))</td>
+                <td>@p.MinimumStay@(p.MaximumStay is { } mx ? $"-{mx}" : "+") gece</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Prices" asp-route-id="@p.Id" class="btn btn-sm btn-outline-success">Fiyat takvimi</a>
+                    <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

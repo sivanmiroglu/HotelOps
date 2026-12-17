@@ -18,6 +18,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Hotel> Hotels => Set<Hotel>();
     public DbSet<RoomType> RoomTypes => Set<RoomType>();
     public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<Guest> Guests => Set<Guest>();
+    public DbSet<RatePlan> RatePlans => Set<RatePlan>();
+    public DbSet<RatePlanPrice> RatePlanPrices => Set<RatePlanPrice>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

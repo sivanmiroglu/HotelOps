@@ -1,0 +1,24 @@
+@using HotelOps.Application.Features.Guests
+@model GuestDto
+@{ ViewData["Title"] = Model.FullName; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.FullName</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+        @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager))
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Misafir silinsin mi?');"><button class="btn btn-outline-danger">Sil</button></form>
+        }
+    </div>
+</div>
+<div class="card shadow-sm mb-3"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">E-posta</dt><dd class="col-sm-9">@Model.Email</dd>
+        <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">@Model.Phone</dd>
+        <dt class="col-sm-3">Kimlik</dt><dd class="col-sm-9">@Model.IdentityType <code>@Model.IdentityNumberMasked</code> @if (!Model.HasCompleteIdentity) { <span class="badge text-bg-warning">Check-in için eksik</span> }</dd>
+        <dt class="col-sm-3">Uyruk</dt><dd class="col-sm-9">@Model.Nationality</dd>
+        <dt class="col-sm-3">Doğum tarihi</dt><dd class="col-sm-9">@Model.BirthDate</dd>
+        <dt class="col-sm-3">Adres</dt><dd class="col-sm-9">@Model.Address</dd>
+        <dt class="col-sm-3">Notlar</dt><dd class="col-sm-9">@Model.Notes</dd>
+    </dl>
+</div></div>

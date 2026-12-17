@@ -1,0 +1,32 @@
+@using HotelOps.Application.Features.Rates
+@model (long? Id, RatePlanRequest Request)
+@{
+    var lookupItems = (IEnumerable<SelectListItem>)ViewData["Hotels"]!;
+    var isEdit = Model.Id is not null;
+    ViewData["Title"] = isEdit ? "Fiyat planını düzenle" : "Yeni fiyat planı";
+    var r = Model.Request;
+    string Err(string f) => ViewData.ModelState.TryGetValue("Request." + f, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : "";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" class="card shadow-sm">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Otel</label>
+                @if (isEdit) { <input type="hidden" name="Request.HotelId" value="@r.HotelId" /> }
+                <select name="Request.HotelId" asp-items="lookupItems" class="form-select" disabled="@isEdit"></select></div>
+            <div class="col-md-5"><label class="form-label">Ad</label><input name="Request.Name" value="@r.Name" class="form-control" /><span class="text-danger small">@Err("Name")</span></div>
+            <div class="col-md-3"><label class="form-label">Kod</label><input name="Request.Code" value="@r.Code" class="form-control text-uppercase" /><span class="text-danger small">@Err("Code")</span></div>
+            <div class="col-12"><label class="form-label">İptal politikası</label><input name="Request.CancellationPolicy" value="@r.CancellationPolicy" class="form-control" /></div>
+            <div class="col-md-3 form-check ms-2"><input type="checkbox" name="Request.IsRefundable" value="true" class="form-check-input" checked="@r.IsRefundable" id="ref" /><label class="form-check-label" for="ref">İade edilebilir</label></div>
+            <div class="col-md-3"><label class="form-label">Ücretsiz iptal (gün önce)</label><input name="Request.FreeCancellationDays" type="number" value="@r.FreeCancellationDays" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">Geç iptal ücreti (0-1)</label><input name="Request.LateCancellationFeePercent" type="number" step="0.01" value="@r.LateCancellationFeePercent" class="form-control" /><span class="text-danger small">@Err("LateCancellationFeePercent")</span></div>
+            <div class="col-md-3"><label class="form-label">Kapora oranı (0-1)</label><input name="Request.RequiredDepositPercent" type="number" step="0.01" value="@r.RequiredDepositPercent" class="form-control" /><span class="text-danger small">@Err("RequiredDepositPercent")</span></div>
+            <div class="col-md-3"><label class="form-label">Min. gece</label><input name="Request.MinimumStay" type="number" value="@r.MinimumStay" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">Maks. gece</label><input name="Request.MaximumStay" type="number" value="@r.MaximumStay" class="form-control" /><span class="text-danger small">@Err("MaximumStay")</span></div>
+            <div class="col-md-3 form-check ms-2 mt-4"><input type="checkbox" name="Request.IsActive" value="true" class="form-check-input" checked="@r.IsActive" id="act" /><label class="form-check-label" for="act">Aktif</label></div>
+            <input type="hidden" name="Request.IsRefundable" value="false" /><input type="hidden" name="Request.IsActive" value="false" />
+        </div>
+    </div>
+    <div class="card-footer d-flex gap-2"><button class="btn btn-primary">Kaydet</button><a asp-action="Index" class="btn btn-outline-secondary">İptal</a></div>
+</form>

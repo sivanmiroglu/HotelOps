@@ -34,11 +34,17 @@
                             @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager) || User.IsInRole(Roles.Receptionist))
                             {
                                 <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Guests" asp-action="Index">Misafirler</a>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link" asp-controller="RoomTypes" asp-action="Index">Oda Tipleri</a>
                                 </li>
                             }
                             @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HotelManager))
                             {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Rates" asp-action="Index">Fiyatlar</a>
+                                </li>
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Hotels" asp-action="Index">Oteller</a>
                                 </li>
