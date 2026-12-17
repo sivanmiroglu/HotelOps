@@ -3,6 +3,8 @@ using HotelOps.Application.Common.Time;
 using HotelOps.Application.Features.Audit;
 using HotelOps.Application.Features.FrontDesk;
 using HotelOps.Application.Features.Guests;
+using HotelOps.Application.Features.Operations;
+using HotelOps.Application.Features.Reports;
 using HotelOps.Application.Features.Reservations;
 using HotelOps.Application.Features.Hotels;
 using HotelOps.Application.Features.Pricing;
@@ -32,6 +34,9 @@ public static class DependencyInjection
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IReservationService, ReservationService>();
         services.AddScoped<IFrontDeskService, FrontDeskService>();
+        services.AddScoped<IHousekeepingService, HousekeepingService>();
+        services.AddScoped<IMaintenanceService, MaintenanceService>();
+        services.AddScoped<IReportService, ReportService>();
 
         return services;
     }

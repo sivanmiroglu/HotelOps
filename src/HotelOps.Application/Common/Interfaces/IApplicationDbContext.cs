@@ -23,6 +23,7 @@ public interface IApplicationDbContext
     DbSet<Payment> Payments { get; }
     DbSet<Invoice> Invoices { get; }
     DbSet<HousekeepingTask> HousekeepingTasks { get; }
+    DbSet<MaintenanceTicket> MaintenanceTickets { get; }
 
     /// <summary>
     /// Bir entity'nin EF Core takip bilgisine erişim. Concurrency kontrolünde

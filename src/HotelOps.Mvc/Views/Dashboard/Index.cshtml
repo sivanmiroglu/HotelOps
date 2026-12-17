@@ -1,32 +1,51 @@
+@using HotelOps.Domain.Enums
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+    var k = Model.Kpi;
+    var hotels = (IEnumerable<SelectListItem>)ViewData["Hotels"]!;
 }
-
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h1 class="h3 mb-0">Hoş geldin, @Model.FullName</h1>
         <div class="text-muted">
-            @(Model.HotelName ?? "Tüm oteller") ·
-            @foreach (var role in Model.Roles)
-            {
-                <span class="badge text-bg-secondary">@role</span>
-            }
+            @(k?.HotelName ?? Model.HotelName ?? "Tüm oteller") · @k?.Today.ToString("dd.MM.yyyy") ·
+            @foreach (var role in Model.Roles) { <span class="badge text-bg-secondary">@role</span> }
         </div>
     </div>
-</div>
-
-@* Doküman 34.1 kartları. Gerçek değerler Sprint 10'da IReportingService ile gelecek. *@
-<div class="row g-3">
-    @foreach (var card in new[] { "Occupancy Rate", "Available Rooms", "Today Check-ins", "Today Check-outs", "Dirty Rooms", "Out Of Service Rooms", "Daily Revenue" })
+    @if (User.IsInRole(Roles.Admin))
     {
-        <div class="col-sm-6 col-lg-3">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small">@card</div>
-                    <div class="fs-3 fw-semibold">-</div>
-                </div>
-            </div>
-        </div>
+        <form method="get" class="d-flex gap-2"><select name="hotelId" class="form-select" asp-items="hotels"></select><button class="btn btn-outline-secondary">Göster</button></form>
     }
 </div>
+@if (k is not null)
+{
+    var cards = new (string Title, string Value, string Css)[]
+    {
+        ("Doluluk (bugün)", $"%{k.OccupancyPercent}", "primary"),
+        ("Müsait oda", (k.RoomStatusCounts.GetValueOrDefault(RoomStatus.Ready)).ToString(), "success"),
+        ("Bugün giriş", k.ArrivalsToday.ToString(), "info"),
+        ("Bugün çıkış", k.DeparturesToday.ToString(), "warning"),
+        ("Kirli oda", k.RoomStatusCounts.GetValueOrDefault(RoomStatus.Dirty).ToString(), "warning"),
+        ("Satış dışı oda", (k.TotalRooms - k.SellableRooms).ToString(), "danger"),
+        ("Bugünkü tahsilat", $"{k.PaymentsToday:N2} {k.CurrencyCode}", "success"),
+        ("Açık temizlik / arıza", $"{k.OpenHousekeepingTasks} / {k.OpenMaintenanceTickets}", "secondary"),
+    };
+    <div class="row g-3 mb-4">
+        @foreach (var c in cards)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card shadow-sm h-100 border-start border-4 border-@c.Css">
+                    <div class="card-body"><div class="text-muted small">@c.Title</div><div class="fs-3 fw-semibold">@c.Value</div></div>
+                </div>
+            </div>
+        }
+    </div>
+    <h2 class="h5">Son 30 gün</h2>
+    <div class="row g-3">
+        @foreach (var (title, value) in new[] { ("Doluluk", $"%{k.Last30Days.OccupancyPercent}"), ("ADR", $"{k.Last30Days.Adr:N2}"), ("RevPAR", $"{k.Last30Days.RevPar:N2}"), ("Oda geliri", $"{k.Last30Days.RoomRevenue:N2}"), ("İptal oranı", $"%{k.Last30Days.CancellationRatePercent}"), ("No-show oranı", $"%{k.Last30Days.NoShowRatePercent}") })
+        {
+            <div class="col-6 col-lg-2"><div class="card shadow-sm"><div class="card-body p-2"><div class="text-muted small">@title</div><div class="fs-5 fw-semibold">@value</div></div></div></div>
+        }
+    </div>
+}

@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<IInventoryLock, InventoryLock>();
         services.AddScoped<IDocumentNumberGenerator, DocumentNumberGenerator>();
         services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
 
         services.AddScoped<DataSeeder>();
 
