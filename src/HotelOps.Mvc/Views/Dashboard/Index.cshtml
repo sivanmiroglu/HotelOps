@@ -1,0 +1,32 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Hoş geldin, @Model.FullName</h1>
+        <div class="text-muted">
+            @(Model.HotelName ?? "Tüm oteller") ·
+            @foreach (var role in Model.Roles)
+            {
+                <span class="badge text-bg-secondary">@role</span>
+            }
+        </div>
+    </div>
+</div>
+
+@* Doküman 34.1 kartları. Gerçek değerler Sprint 10'da IReportingService ile gelecek. *@
+<div class="row g-3">
+    @foreach (var card in new[] { "Occupancy Rate", "Available Rooms", "Today Check-ins", "Today Check-outs", "Dirty Rooms", "Out Of Service Rooms", "Daily Revenue" })
+    {
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">@card</div>
+                    <div class="fs-3 fw-semibold">-</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\HotelOps.Application\HotelOps.Application.csproj" />
+    <ProjectReference Include="..\HotelOps.Infrastructure\HotelOps.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

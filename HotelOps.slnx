@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HotelOps.Api/HotelOps.Api.csproj" />
+    <Project Path="src/HotelOps.Application/HotelOps.Application.csproj" />
+    <Project Path="src/HotelOps.Domain/HotelOps.Domain.csproj" />
+    <Project Path="src/HotelOps.Infrastructure/HotelOps.Infrastructure.csproj" />
+    <Project Path="src/HotelOps.Mvc/HotelOps.Mvc.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HotelOps.IntegrationTests/HotelOps.IntegrationTests.csproj" />
+    <Project Path="tests/HotelOps.UnitTests/HotelOps.UnitTests.csproj" />
+  </Folder>
+</Solution>

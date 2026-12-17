@@ -1,0 +1,30 @@
+# Her push ve Pull Request'te projeyi derler, unit ve integration testleri çalıştırır.
+# Integration testler Testcontainers ile Docker'da SQL Server açar; GitHub'ın ubuntu runner'larında Docker hazır gelir.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore HotelOps.slnx
+
+      - name: Build
+        run: dotnet build HotelOps.slnx --no-restore --configuration Release
+
+      - name: Unit tests
+        run: dotnet test --project tests/HotelOps.UnitTests --no-build --configuration Release
+
+      - name: Integration tests
+        run: dotnet test --project tests/HotelOps.IntegrationTests --no-build --configuration Release
