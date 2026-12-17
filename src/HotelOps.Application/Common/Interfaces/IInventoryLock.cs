@@ -24,3 +24,12 @@ public interface IDocumentNumberGenerator
 {
     Task<string> NextAsync(DocumentSequence sequence, int year, CancellationToken ct = default);
 }
+
+public sealed record GatewayResult(bool Success, string? TransactionId, string? Error);
+
+/// <summary>Ödeme sağlayıcısı (POS / sanal POS). Projede sahte bir implementasyon var: referans "FAIL" ise reddeder.</summary>
+public interface IPaymentGateway
+{
+    Task<GatewayResult> ChargeAsync(decimal amount, string currency, string? reference, CancellationToken ct = default);
+    Task<GatewayResult> RefundAsync(string? originalTransactionId, decimal amount, CancellationToken ct = default);
+}

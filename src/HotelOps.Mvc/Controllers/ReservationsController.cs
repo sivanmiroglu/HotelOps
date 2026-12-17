@@ -13,7 +13,7 @@ namespace HotelOps.Mvc.Controllers;
 
 [Authorize(Roles = Roles.Groups.FrontOffice)]
 public sealed class ReservationsController(
-    IReservationService reservations, IPricingService pricing, IGuestService guests, ICurrentUser currentUser, LookupService lookups) : Controller
+    IReservationService reservations, HotelOps.Application.Features.FrontDesk.IFrontDeskService frontDesk, IPricingService pricing, IGuestService guests, ICurrentUser currentUser, LookupService lookups) : Controller
 {
     public async Task<IActionResult> Index([FromQuery] ReservationListQuery query, CancellationToken ct) =>
         View((await reservations.GetListAsync(query, ct), query));
@@ -63,6 +63,7 @@ public sealed class ReservationsController(
         ViewData["Rooms"] = ReservationIsOpen(r)
             ? (await reservations.GetAssignableRoomsAsync(id, ct)).Select(x => new SelectListItem($"{x.RoomNumber} ({x.Status})", x.Id.ToString(), x.Id == r.RoomId)).ToList()
             : new List<SelectListItem>();
+        ViewData["Folio"] = await frontDesk.GetFolioAsync(id, ct);
         return View(r);
     }
 

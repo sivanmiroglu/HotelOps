@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = Model.ReservationNumber;
     var rooms = (IEnumerable<SelectListItem>)ViewData["Rooms"]!;
+    var folio = (HotelOps.Application.Features.FrontDesk.FolioDto)ViewData["Folio"]!;
     var open = Model.Status is ReservationStatus.Pending or ReservationStatus.Confirmed;
 }
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -16,7 +17,12 @@
         }
         @if (Model.Status == ReservationStatus.Confirmed)
         {
+            <form asp-controller="FrontDesk" asp-action="CheckIn" asp-route-id="@Model.Id" method="post"><button class="btn btn-success">Check-in</button></form>
             <form asp-action="NoShow" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('No-show olarak işaretlensin mi?');"><button class="btn btn-outline-dark">No-show</button></form>
+        }
+        @if (Model.Status == ReservationStatus.CheckedIn)
+        {
+            <form asp-controller="FrontDesk" asp-action="CheckOut" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Check-out yapılsın mı?');"><button class="btn btn-warning">Check-out</button></form>
         }
     </div>
 </div>
@@ -68,5 +74,6 @@
                 @if (Model.CancellationFee > 0) { <dt class="col-7 text-danger">İptal / no-show ücreti</dt><dd class="col-5 text-end text-danger">@Model.CancellationFee.ToString("N2")</dd> }
             </dl>
         </div></div>
+    <partial name="_Folio" model="folio" />
     </div>
 </div>
